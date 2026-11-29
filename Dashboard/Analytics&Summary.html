@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense | Analytics & Summary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="final2.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="navigation">
+            <ul>
+                <li>
+                    <a href="#">
+                        <span class="icon">
+                            <img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo">
+                        </span>
+                        <span class="title">FlameSense</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Home.html">
+                        <span class="icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="title">Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Alerts.html">
+                        <span class="icon"><i class="fa-solid fa-bell"></i></span>
+                        <span class="title">Alerts</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="Analytics&Summary.html">
+                        <span class="icon"><i class="fa-solid fa-chart-simple"></i></span>
+                        <span class="title">Analytics & Summary</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Device-Health.html">
+                        <span class="icon"><i class="fa-solid fa-microchip"></i></span>
+                        <span class="title">Device Health</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Settings.html">
+                        <span class="icon"><i class="fa-solid fa-gear"></i></span>
+                        <span class="title">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="toggle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            <div class="user">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>   
+
+        <div class="analytics-layout" id="pdf-content-area">
+            
+            <!-- BAGONG GREY BOX WRAPPER -->
+            <div class="analytics-grey-box">
+                <div class="analytics-top-bar" data-html2canvas-ignore="true">
+                    <button class="time-badge active" id="btn-today">Live Monitor</button>
+                    <select class="time-badge dropdown-badge" id="select-weekly"></select>
+                    <select class="time-badge dropdown-badge" id="select-monthly"></select>    
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="left-column">
+                        <div class="chart-container">
+                            <div class="chart-header">
+                                <button id="btn-jump-live" class="btn-jump-live">
+                                    <span class="live-dot-small"></span> Back to Live
+                                </button>
+                                <button id="btn-reset-zoom" class="btn-jump-live" style="margin-left: 8px; background: #F1F5F9; color: #475569; border-color: #CBD5E1;" title="Reset zoom to default view">
+                                    <i class="fa-solid fa-magnifying-glass-minus"></i> Reset Zoom
+                                </button>
+                                <select id="chart-metric-select" class="metric-select">
+                                    <option value="temperature">Temperature</option>
+                                    <option value="humidity">Humidity</option>
+                                    <option value="smoke">Smoke</option>
+                                </select>
+                            </div>
+                            
+                            <div id="custom-chart-legend" class="custom-chart-legend" data-html2canvas-ignore="true"></div>
+
+                            <div class="canvas-container">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="system-summary-card">
+                            <h3>System Status</h3>
+                            <div id="dynamic-summary-list">
+                                <div class="insight-box normal">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <p><strong>System Stable:</strong> Waiting for sensor data...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div> 
+                    
+                    <div class="right-column circle-stats-container">
+                        <!-- TEMPERATURE PEAK CARD -->
+                        <div class="circle-stat-card peak-card">
+                            <div class="peak-header">
+                                <h4>Peak Temperature</h4>
+                                <span class="threshold-badge">Critical Threshold: 54°C</span>
+                            </div>
+                            <div class="peak-body">
+                                <div class="avg-graph large-donut">
+                                    <canvas id="tempDonut"></canvas>
+                                    <div class="donut-text">
+                                        <span class="main-val" id="temp-peak-val">--</span>
+                                        <span class="sub-time" id="temp-peak-time">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HUMIDITY PEAK CARD -->
+                        <div class="circle-stat-card peak-card">
+                            <div class="peak-header">
+                                <h4>Peak Humidity</h4>
+                                <span class="threshold-badge" style="color: #0284C7; background: #E0F2FE;">Danger Limit: ≤ 25%</span>
+                            </div>
+                            <div class="peak-body">
+                                <div class="avg-graph large-donut">
+                                    <canvas id="humidDonut"></canvas>
+                                    <div class="donut-text">
+                                        <span class="main-val" id="humid-peak-val">--</span>
+                                        <span class="sub-time" id="humid-peak-time">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SMOKE PEAK CARD -->
+                        <div class="circle-stat-card peak-card">
+                            <div class="peak-header">
+                                <h4>Peak Smoke Level</h4>
+                                <span class="threshold-badge">Critical Threshold: 400ppm</span>
+                            </div>
+                            <div class="peak-body">
+                                <div class="avg-graph large-donut">
+                                    <canvas id="smokeDonut"></canvas>
+                                    <div class="donut-text">
+                                        <span class="main-val" id="smoke-peak-val">--</span>
+                                        <span class="sub-time" id="smoke-peak-time">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- End ng analytics-grid -->
+            </div> <!-- END NG GREY BOX -->
+
+            <!-- ==================== INCIDENT & RECOVERY LOG (CLAUDE'S CODE) ==================== -->
+            <div class="analytics-section-card" style="margin: 20px 0; background:white; border-radius:16px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h3 style="margin:0; font-size:1rem; font-weight:700; color:#1E293B;">
+                        <i class="fa-solid fa-shield-halved" style="color:#DC2626; margin-right:8px;"></i>
+                        Incident &amp; Recovery Logs
+                    </h3>
+                    <button onclick="window.refreshIncidentLog()"
+                        style="background:transparent; border:1px solid #E2E8F0; border-radius:8px;
+                               padding:6px 14px; font-size:0.8rem; cursor:pointer; color:#64748B;
+                               font-family:Montserrat,sans-serif;">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-family:Montserrat,sans-serif; font-size:0.875rem;">
+                        <thead>
+                            <tr style="background:#F8FAFC;">
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700; text-align:center;">#</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700;">Trigger Time</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700;">Recovery Time</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700; text-align:center;">Duration</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700;">Flame / Smoke</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700;">Temp / Humidity</th>
+                                <th style="padding:10px 8px; border:1px solid #E2E8F0; color:#475569; font-weight:700; text-align:center;">Threat Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-recovery-tbody">
+                            <tr><td colspan="7" style="text-align:center; padding:20px; color:#94A3B8;">
+                                Loading...
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin:12px 0 0; font-size:0.75rem; color:#94A3B8;">
+                    ⓘ Recovery time is determined by the first sensor log where risk points drop below 3/4.
+                    Duration accuracy depends on the 60-second logging interval of the ESP32.
+                </p>
+            </div>
+
+
+            <div class="export-section" style="margin-top: 40px; margin-bottom: 20px; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;" data-html2canvas-ignore="true">
+                <div>
+                    <span id="display-assigned-device" style="background: #FEF2F2; color: #DC2626; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; border: 1px solid #FECACA; display: inline-block; margin-bottom: 10px;">
+                        <i class="fa-solid fa-microchip"></i> Unit: Loading...
+                    </span>
+                    <h3 style="margin-bottom: 5px; color: #1E293B;"><i class="fa-solid fa-file-pdf" style="color: #C23B21;"></i> Download Official Monthly Report</h3>
+                    <p style="font-size: 13px; color: #64748B;">Generates a comprehensive PDF containing system health, analytics, and incident logs for the selected month.</p>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <select id="pdf-month-select" class="metric-select" style="padding: 10px 15px; border: 1px solid #CBD5E1; border-radius: 12px; font-family: 'Montserrat'; font-weight: 600; outline: none; cursor: pointer;">
+                        </select>
+                    <button id="btn-export-pdf" style="background-color: #C23B21; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-family: 'Montserrat'; font-weight: 600; cursor: pointer; transition: 0.3s;">
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+
+        </div> </div> <div id="smart-alarm-modal" class="alarm-overlay hidden">
+        <div class="alarm-card">
+            <div class="alarm-header">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon"></i>
+                <h2>CRITICAL FIRE ALERT!</h2>
+            </div>
+            <div class="alarm-logic-banner">
+                VOTING LOGIC VERIFIED: 3 out of 4 Sensors Triggered
+            </div>
+            <div class="alarm-body">
+                <div class="sensor-grid">
+                    <div class="sensor-item">
+                        <span class="sensor-name">Flame</span>
+                        <span class="sensor-badge red-badge" id="popup-flame">DETECTED</span>
+                    </div>
+                    <div class="sensor-item">
+                        <span class="sensor-name">Smoke</span>
+                        <span class="sensor-badge red-badge" id="popup-smoke">-- ppm</span>
+                    </div>
+                    <div class="sensor-item">
+                        <span class="sensor-name">Temperature</span>
+                        <span class="sensor-badge red-badge" id="popup-temp">-- °C</span>
+                    </div>
+                    <div class="sensor-item">
+                        <span class="sensor-name">Humidity</span>
+                        <span class="sensor-badge green-badge" id="popup-humid">-- %</span>
+                    </div>
+                </div>
+                <p class="time-stamp" id="popup-time">Time: --:--</p>
+            </div>
+            <div class="alarm-footer">
+                <i class="fa-solid fa-tower-cell"></i>
+                <span>ACTION TAKEN: Emergency SMS dispatched to contacts.</span>
+            </div>
+            <button id="close-alarm-btn" class="close-alarm">Acknowledge Alert</button>
+        </div>
+    </div>
+
+    <div id="hidden-pdf-template" style="padding: 30px 40px; font-family: 'Montserrat', sans-serif; color: #1E293B; background: #ffffff;">
+
+        <!-- ===== REPORT HEADER ===== -->
+        <div style="text-align: center; border-bottom: 2px solid #E2E8F0; padding-bottom: 15px; margin-bottom: 25px;">
+            <h2 style="color: #C23B21; margin: 0; font-size: 20px; text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">
+                FlameSense Environmental & Safety Report
+            </h2>
+            <p style="margin: 8px 0 0; font-size: 11px; color: #475569;" id="pdf-date-range">
+                <!-- Dynamic concise date will be injected here -->
+            </p>
+            <p style="margin: 4px 0 0; font-size: 10px; color: #64748B;">
+                <strong>Facility Location:</strong> <span id="pdf-user-address">Fetching...</span>
+            </p>
+        </div>
+
+        <!-- ===== SECTION 1: SYSTEM DIAGNOSTICS ===== -->
+        <h3 style="color: #1E293B; font-size: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 4px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            1. System Diagnostics
+        </h3>
+        <table style="width: 100%; font-size: 11.5px; margin-bottom: 25px; border-collapse: collapse; text-align: left;">
+            <tr>
+                <td style="padding: 8px 10px; width: 50%; background: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <span style="color: #64748B; font-weight: 600; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px;">System State</span>
+                    <span id="pdf-sys-state" style="font-size: 12px;">--</span>
+                </td>
+                <td style="padding: 8px 10px; width: 50%; background: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <span style="color: #64748B; font-weight: 600; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px;">Network Connectivity</span>
+                    <span id="pdf-connectivity" style="font-weight: 600; font-size: 12px;">--</span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ===== SECTION 2: EXECUTIVE SUMMARY ===== -->
+        <h3 style="color: #1E293B; font-size: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 4px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            2. Executive Summary
+        </h3>
+        <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+            <div style="flex: 1; border: 1px solid #FECACA; border-radius: 8px; padding: 12px 16px; background: #FFF5F5; text-align: center;">
+                <p style="margin: 0 0 4px; font-size: 10px; font-weight: 700; color: #991B1B; text-transform: uppercase;">Total Emergency Alerts</p>
+                <p style="margin: 0; font-size: 24px; font-weight: 800; color: #C23B21;" id="pdf-alert-count">0</p>
+                <p style="margin: 2px 0 0; font-size: 9.5px; color: #64748B;" id="pdf-alert-count-label">Dispatched via SMS</p>
+            </div>
+            <div style="flex: 1; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 16px; background: #F8FAFC; text-align: center;" id="pdf-threat-box">
+                <p style="margin: 0 0 4px; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase;">Highest Threat Reached</p>
+                <p style="margin: 0; font-size: 18px; font-weight: 800; color: #16A34A;" id="pdf-threat-level">SAFE</p>
+                <p style="margin: 4px 0 0; font-size: 9.5px; color: #64748B;" id="pdf-threat-sublabel">No critical limits breached</p>
+            </div>
+            <div style="flex: 1; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 16px; background: #F8FAFC; text-align: center;">
+                <p style="margin: 0 0 4px; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase;">Reporting Period</p>
+                <p style="margin: 0; font-size: 14px; font-weight: 800; color: #1E293B;" id="pdf-report-month-label">--</p>
+                <p style="margin: 4px 0 0; font-size: 9.5px; color: #64748B;">Official FlameSense Record</p>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: ENVIRONMENTAL ANALYTICS ===== -->
+        <h3 style="color: #1E293B; font-size: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 4px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            3. Environmental Analytics Summary
+        </h3>
+        <table style="width: 100%; font-size: 11px; margin-bottom: 25px; border-collapse: collapse; text-align: center;">
+            <tr style="background-color: #F1F5F9;">
+                <th style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700; color: #475569;">Sensor Parameter</th>
+                <th style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700; color: #475569;">Highest Peak Recorded</th>
+                <th style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700; color: #475569;">Date &amp; Time</th>
+                <th style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700; color: #475569;">System Remarks</th>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 600;">Temperature (°C)</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 800; color: #1E293B;" id="pdf-temp-peak-val">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; color: #1E293B; line-height: 1.4;" id="pdf-temp-peak-time">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700;" id="pdf-temp-remarks">--</td>
+            </tr>
+            <tr style="background: #FAFAFA;">
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 600;">Humidity (%)</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 800; color: #1E293B;" id="pdf-humid-peak-val">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; color: #1E293B; line-height: 1.4;" id="pdf-humid-peak-time">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700;" id="pdf-humid-remarks">--</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 600;">Smoke Level (ppm)</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 800; color: #1E293B;" id="pdf-smoke-peak-val">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; color: #1E293B; line-height: 1.4;" id="pdf-smoke-peak-time">--</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: 700;" id="pdf-smoke-remarks">--</td>
+            </tr>
+        </table>
+
+        <!-- ===== SECTION 4: INCIDENT LOGS ===== -->
+        <h3 style="color: #1E293B; font-size: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 4px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            4. Monthly Incident &amp; Recovery Logs
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: center;">
+            <thead>
+                <tr style="background-color: #F1F5F9; color: #475569;">
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 18%;">Trigger Time</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 18%;">Recovery Time</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 16%;">Duration</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 18%;">Sensors Triggered</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 30%;">Sensor Readings at Peak</th>
+                </tr>
+            </thead>
+            <tbody id="pdf-logs-tbody">
+            </tbody>
+        </table>
+
+        <!-- ===== SECTION 5: SMS LOGS ===== -->
+        <h3 style="color: #1E293B; font-size: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 4px; margin-top: 25px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+            5. Automated SMS Notification Logs
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: left;">
+            <thead>
+                <tr style="background-color: #F1F5F9; color: #475569;">
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 18%; text-align: center;">Date &amp; Time</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 47%; text-align: center;">System Message</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 20%; text-align: center;">Recipient</th>
+                    <th style="padding: 10px 8px; border: 1px solid #CBD5E1; width: 15%; text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody id="pdf-sms-tbody">
+            </tbody>
+        </table>
+
+        <!-- ===== REPORT FOOTER ===== -->
+        <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #E2E8F0; text-align: center; font-size: 9.5px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">
+            <p style="margin: 0;">FlameSense IoT System &nbsp;|&nbsp; Official Monthly Record</p>
+        </div>
+
+    </div>
+
+    <script type="module" src="script3.js"></script>
+</body>
+</html>

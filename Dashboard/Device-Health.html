@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense | Device Health</title>
+    
+    <!--font embedded code-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <!--font awesome icons embedded code-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="stylesheet" href="final2.css">
+</head>
+<body>
+
+    <!-- ====================SIDEBAR ==================== -->
+    <div class="container">
+        <div class="navigation">
+            <ul>
+
+                <li>
+                    <a href="#">
+                        <span class="icon">
+                            <img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo">
+                        </span>
+                        <span class="title">FlameSense</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="Home.html">
+                        <span class="icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="title">Home</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="Alerts.html">
+                        <span class="icon"><i class="fa-solid fa-bell"></i></span>
+                        <span class="title">Alerts</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="Analytics&Summary.html">
+                        <span class="icon"><i class="fa-solid fa-chart-simple"></i></span>
+                        <span class="title">Analytics & Summary</span>
+                    </a>
+                </li>
+
+                <li class="active">
+                    <a href="Device-Health.html">
+                        <span class="icon"><i class="fa-solid fa-microchip"></i></span>
+                        <span class="title">Device Health</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Settings.html">
+                        <span class="icon"><i class="fa-solid fa-gear"></i></span>
+                        <span class="title">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN ==================== -->
+
+    <div class="main">
+         <div class="topbar">
+            <div class="toggle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+
+            <div class="user">
+                                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>   
+
+        <div class="health-wrapper">
+            <div class="health-grid">
+                <div class="dh-card diag-card">
+                    <h3>Hardware Diagnostics</h3>
+                    <div id="diag-container">
+
+                        <!-- Default offline state -->
+                        <!-- script3.js overwrites this entire block the moment ESP32 writes to /diagnostics/ -->
+                        <div class="diag-item" id="diag-offline-notice">
+                            <div class="diag-left" style="color:#94A3B8; font-style:italic; font-size:0.875rem;">
+                                <span class="status-icon" style="color:#CBD5E1;">⏳</span>
+                                Waiting for hardware...
+                            </div>
+                            <div class="diag-right" style="color:#CBD5E1; font-size:0.8rem;">OFFLINE</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="right-stack">
+
+                    <!-- CARD 1: System Status -->
+                    <div class="dh-card">
+                        <h3>System Status</h3>
+
+                        <!-- Online/Offline indicator — script writes ONLINE (green) or OFFLINE (red) -->
+                        <div class="status-row online-row" id="dh-online-status">
+                            <span class="live-dot" style="background:#D50000; animation:none;"></span>
+                            <span style="color:#D50000; font-weight:bold;">OFFLINE</span>
+                        </div>
+
+                        <!-- Uptime and last ping — populated by script3.js from /device_health/ -->
+                        <div id="dh-uptime" class="status-row">Uptime: --</div>
+                        <div id="dh-ping"   class="status-row">Last Ping: --</div>
+                    </div>
+
+                    <!-- CARD 2: Connectivity Health -->
+                    <div class="dh-card">
+                        <h3>Connectivity Health</h3>
+
+                        <div id="dh-wifi" class="conn-row">
+                            <img src="https://cdn-icons-png.flaticon.com/512/3063/3063085.png"
+                                style="width:16px; opacity:0.6;">
+                            WiFi Signal: --
+                        </div>
+                        <div id="dh-gsm" class="conn-row">
+                            <img src="https://cdn-icons-png.flaticon.com/512/8424/8424458.png"
+                                style="width:16px; opacity:0.6;">
+                            GSM Module: --
+                        </div>
+                        <div id="dh-sms" class="conn-row">
+                            <img src="https://cdn-icons-png.flaticon.com/512/2099/2099199.png"
+                                style="width:16px; opacity:0.6;">
+                            SMS Queue: --
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="btn-restart" class="dh-btn">Restart Device</button>
+                <button id="btn-selfcheck" class="dh-btn">Run Self-Check</button>
+                <button id="btn-testsms" class="dh-btn">Send Test SMS</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script3.js"></script>
+
+     <!-- ==================== POP-UP ALERT ==================== -->
+<div id="smart-alarm-modal" class="alarm-overlay hidden">
+        <div class="alarm-card">
+            <div class="alarm-header">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon"></i>
+                <h2>CRITICAL FIRE ALERT!</h2>
+            </div>
+            <div class="alarm-logic-banner">
+                VOTING LOGIC VERIFIED: 3 out of 4 Sensors Triggered
+            </div>
+        <div class="alarm-body">
+            <div class="sensor-grid">
+                <div class="sensor-item">
+                    <span class="sensor-name">Flame</span>
+                    <span class="sensor-badge green-badge" id="popup-flame">SAFE</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Smoke</span>
+                    <span class="sensor-badge green-badge" id="popup-smoke">-- ppm</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Temperature</span>
+                    <span class="sensor-badge green-badge" id="popup-temp">-- °C</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Humidity</span>
+                    <span class="sensor-badge green-badge" id="popup-humid">-- %</span>
+                </div>
+            </div>
+            <p class="time-stamp" id="popup-time">Time: --:--</p>
+        </div>
+        <div class="alarm-footer">
+            <i class="fa-solid fa-tower-cell"></i>
+            <span>ACTION TAKEN: Emergency SMS dispatched to contacts.</span>
+        </div>
+        <button id="close-alarm-btn" class="close-alarm">Acknowledge Alert</button>
+    </div>
+</div>
+
+</body>
+</html>

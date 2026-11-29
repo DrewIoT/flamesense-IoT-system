@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense | Alerts</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="stylesheet" href="final2.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="navigation">
+            <ul>
+                <li>
+                    <a href="#">
+                        <span class="icon">
+                            <img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo">
+                        </span>
+                        <span class="title">FlameSense</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Home.html">
+                        <span class="icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="title">Home</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="Alerts.html">
+                        <span class="icon"><i class="fa-solid fa-bell"></i></span>
+                        <span class="title">Alerts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Analytics&Summary.html">
+                        <span class="icon"><i class="fa-solid fa-chart-simple"></i></span>
+                        <span class="title">Analytics & Summary</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Device-Health.html">
+                        <span class="icon"><i class="fa-solid fa-microchip"></i></span>
+                        <span class="title">Device Health</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Settings.html">
+                        <span class="icon"><i class="fa-solid fa-gear"></i></span>
+                        <span class="title">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="toggle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            <div class="user">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>   
+
+        <div class="alerts-layout">
+            <div class="tabs-container">
+            <div class="tabs-header">
+                    <button class="tab-btn active" data-target="all-alerts">
+                        <span class="btn-bg"></span>
+                        <span class="btn-text">All</span>
+                    </button>
+                    <button class="tab-btn" data-target="fire-threats">
+                        <span class="btn-bg"></span>
+                        <span class="btn-text">Fire Threats</span>
+                    </button>
+                    <button class="tab-btn" data-target="device-care">
+                        <span class="btn-bg"></span>
+                        <span class="btn-text">Device Care</span>
+                    </button>
+                    <button class="tab-btn" data-target="room-status">
+                        <span class="btn-bg"></span>
+                        <span class="btn-text">Room Status</span>
+                    </button>
+                </div>
+                <div class="tabs-body alerts-scroll-area">
+                    <div class="tab-content active" id="all-alerts"></div>
+                    <div class="tab-content" id="fire-threats"></div>
+                    <div class="tab-content" id="device-care"></div>
+                    <div class="tab-content" id="room-status"></div>
+                </div>
+            </div>
+
+            <div class="sms-log-container">
+                <h3>Alert SMS Log</h3>
+                <div class="table-wrapper">
+                    <table class="sms-table">
+                        <thead>
+                            <tr>
+                                <th>Dispatch Time</th>
+                                <th>Message</th>
+                                <th>To (Recipient)</th>
+                                <th>Send Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sms-log-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="smart-alarm-modal" class="alarm-overlay hidden">
+        <div class="alarm-card">
+            <div class="alarm-header">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon"></i>
+                <h2>CRITICAL FIRE ALERT!</h2>
+            </div>
+            <div class="alarm-logic-banner">
+                VOTING LOGIC VERIFIED: 3 out of 4 Sensors Triggered
+            </div>
+            <div class="alarm-body">
+            <div class="sensor-grid">
+                <div class="sensor-item">
+                    <span class="sensor-name">Flame</span>
+                    <span class="sensor-badge green-badge" id="popup-flame">SAFE</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Smoke</span>
+                    <span class="sensor-badge green-badge" id="popup-smoke">-- ppm</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Temperature</span>
+                    <span class="sensor-badge green-badge" id="popup-temp">-- °C</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Humidity</span>
+                    <span class="sensor-badge green-badge" id="popup-humid">-- %</span>
+                </div>
+            </div>
+            <p class="time-stamp" id="popup-time">Time: --:--</p>
+        </div>
+        <div class="alarm-footer">
+            <i class="fa-solid fa-tower-cell"></i>
+            <span>ACTION TAKEN: Emergency SMS dispatched to contacts.</span>
+        </div>
+        <button id="close-alarm-btn" class="close-alarm">Acknowledge Alert</button>
+    </div>
+    </div>
+
+    <script type="module" src="script3.js"></script>
+
+</body>
+</html>

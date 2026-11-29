@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense | Settings</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="stylesheet" href="final2.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="navigation">
+            <ul>
+                <li><a href="#"><span class="icon"><img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo"></span><span class="title">FlameSense</span></a></li>
+                <li><a href="Home.html"><span class="icon"><i class="fa-solid fa-house"></i></span><span class="title">Home</span></a></li>
+                <li><a href="Alerts.html"><span class="icon"><i class="fa-solid fa-bell"></i></span><span class="title">Alerts</span></a></li>
+                <li><a href="Analytics&Summary.html"><span class="icon"><i class="fa-solid fa-chart-simple"></i></span><span class="title">Analytics & Summary</span></a></li>
+                <li><a href="Device-Health.html"><span class="icon"><i class="fa-solid fa-microchip"></i></span><span class="title">Device Health</span></a></li>
+                <li class="active"><a href="Settings.html"><span class="icon"><i class="fa-solid fa-gear"></i></span><span class="title">Settings</span></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="toggle"><i class="fa-solid fa-bars"></i></div>
+            <div class="user"><i class="fa-solid fa-user"></i></div>
+        </div> 
+    
+        <div class="settings-layout">
+            <div class="settings-card">
+                
+                <h2 class="section-title"><i class="fa-solid fa-id-card" style="color: #E58B00; margin-right: 5px;"></i> Personal Details</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="set-fullname" placeholder="e.g. Juan Dela Cruz" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" id="set-phone" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13">
+                            <span class="error-text">Please use format: +639xxxxxxxxx</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>House No./Lot/Bldg.</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-house"></i>
+                            <input type="text" id="set-house" placeholder="Bldg/Lot" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Street/Subdivision/Purok</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-road"></i>
+                            <input type="text" id="set-street" placeholder="e.g. Sampaguita St.," required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Barangay</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-map-pin"></i>
+                            <input type="text" id="set-brgy" placeholder="e.g. Dita" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>City / Municipality</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-city"></i>
+                            <input type="text" id="set-city" placeholder="e.g. Santa Rosa City" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Province</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-map"></i>
+                            <input type="text" id="set-prov" placeholder="e.g. Laguna" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider" style="height:1px; background:#e2e8f0; margin: 40px 0;"></div>
+
+                <h2 class="section-title"><i class="fa-solid fa-truck-fast" style="color: #E58B00; margin-right: 5px;"></i> Emergency Contacts</h2>
+                <div id="contacts-container" class="form-grid">
+                    <div class="form-group">
+                        <label>Local BFP Station</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-fire-extinguisher"></i>
+                            <input type="text" id="set-bfp-name" placeholder="BFP Station Name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Local BFP Hotline</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <input type="tel" id="set-bfp-num" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13">
+                            <span class="error-text">Please use format: +639xxxxxxxxx</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact 1 Name</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <input type="text" id="set-c1-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact 1 Number</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                            <input type="tel" id="set-c1-num" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13">
+                            <span class="error-text">Please use format: +639xxxxxxxxx</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin-top: 30px; gap: 15px;">
+                    <button id="btn-add-contact" class="btn-outline">+ Add Contact Person</button>
+                    <button id="btn-save-settings" class="btn-save">Save</button>
+                </div>
+
+                <div class="divider" style="height:1px; background:#e2e8f0; margin: 40px 0;"></div>
+
+                <h2 class="section-title"><i class="fa-solid fa-shield-halved" style="color: #E58B00; margin-right: 5px;"></i> Account Security</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-lock-open"></i>
+                            <input type="password" id="set-current-pass" placeholder="Enter current password">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <div class="input-group">
+                            <i class="fa-solid fa-key"></i>
+                            <input type="password" id="set-new-pass" placeholder="Enter new password">
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                    <button id="btn-logout" class="btn-danger-text-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                    <button id="btn-change-pass" class="btn-outline-sm">Update Password</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script3.js"></script>
+
+</body>
+</html>

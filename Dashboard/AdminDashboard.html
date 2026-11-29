@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlameSense | Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="final2.css">
+
+    <!-- Flatpickr CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        /* ============================================================
+           ROOT VARIABLES
+           ============================================================ */
+        :root {
+            --primary: #E58B00;
+            --primary-dark: #CC7A00;
+            --primary-light: #FFF3E0;
+            --success: #16A34A;
+            --success-bg: #DCFCE7;
+            --success-text: #166534;
+            --danger: #DC2626;
+            --danger-bg: #FEE2E2;
+            --warning: #F59E0B;
+            --warning-bg: #FEF3C7;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-500: #64748B;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+            --radius: 10px;
+            --radius-lg: 14px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #EDEFEE;
+            color: var(--gray-800);
+            transition: background 0.3s ease;
+        }
+
+        /* ============================================================
+           SIDEBAR NAVIGATION
+           ============================================================ */
+        .navigation {
+            position: fixed;
+            width: 300px;
+            height: 100%;
+            background: #E58B00;
+            border-left: 10px solid #E58B00;
+            transition: 0.5s;
+            z-index: 1000;
+            overflow-x: hidden;
+        }
+        .navigation.active { width: 80px; }
+        .navigation ul {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 0;
+        }
+        .navigation ul li {
+            position: relative;
+            width: 100%;
+            list-style: none;
+            border-top-left-radius: 20px;
+            border-bottom-left-radius: 20px;
+        }
+        .navigation ul li:hover,
+        .navigation ul li.hovered { background-color: #edefee; }
+        .navigation ul li:nth-child(1) {
+            margin-top: 30px;
+            margin-bottom: 30px;
+            pointer-events: none;
+        }
+        .navigation ul li a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+        }
+        .navigation ul li:hover a,
+        .navigation ul li.hovered a { color: #E58B00; }
+        .navigation ul li a .icon {
+            min-width: 70px; 
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+        }
+        .navigation ul li a .icon i { font-size: 1.4rem; }
+        .navigation ul li a .title {
+            padding: 0 10px;
+            line-height: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        .navigation ul li:nth-child(1) a .title {
+            font-weight: 700; 
+            font-size: 1.05rem; 
+            letter-spacing: 0.5px;
+            padding-right: 20px; 
+        }
+
+        /* Curve effect */
+        .navigation ul li:hover a::before,
+        .navigation ul li.hovered a::before {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: -50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 35px 35px 0 10px #edefee;
+        }
+        .navigation ul li:hover a::after,
+        .navigation ul li.hovered a::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 35px -35px 0 10px #edefee;
+        }
+
+        /* ==================== LOGO BEHAVIOR & SIZE ==================== */
+        .navigation ul li:nth-child(1) a .icon img,
+        .sidebar-logo,
+        .navigation.active ul li:nth-child(1) a .sidebar-logo {
+            width: 70px !important;  /* Eksaktong size ng nasa main system */
+            height: 70px !important;
+            object-fit: contain !important;
+            transition: none !important; 
+        }
+
+        /* LIGHT MODE: Puting logo */
+        .sidebar-logo {
+            filter: brightness(0) invert(1) !important; 
+        }
+        /* LIGHT MODE HOVER: Orange logo */
+        .navigation ul li:hover a .sidebar-logo {
+            filter: none !important; 
+        }
+        /* DARK MODE: Laging orange ang logo */
+        body.dark-mode .sidebar-logo,
+        body.dark-mode .navigation ul li:hover a .sidebar-logo {
+            filter: none !important; 
+        }
+
+        /* ============================================================
+           MAIN CONTENT
+           ============================================================ */
+        .main {
+            position: absolute;
+            width: calc(100vw - 300px);
+            left: 300px;
+            min-height: 100vh;
+            background: #edefee;
+            transition: 0.5s;
+            padding: 20px;
+        }
+        .main.active {
+            width: calc(100vw - 80px);
+            left: 80px;
+        }
+
+        /* ============================================================
+           TOPBAR
+           ============================================================ */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px 0 20px;
+            height: 80px;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .topbar-left .toggle-btn {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--primary);
+            background: none;
+            border: none;
+            padding: 5px;
+            transition: var(--transition);
+        }
+        .topbar-left .toggle-btn:hover { color: var(--primary-dark); }
+        .topbar-left h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .topbar-left h2 i { color: var(--primary); }
+        .topbar-right .user {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #dcdcdc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .topbar-right .user:hover { background: #c8c8c8; }
+        .topbar-right .user i { font-size: 1.2rem; color: #000; }
+
+        /* ============================================================
+           GLOBAL ALERT BANNER
+           ============================================================ */
+        .global-alert-banner {
+            background: var(--danger);
+            color: white;
+            padding: 12px 24px;
+            margin: 0 32px 20px 32px;
+            border-radius: var(--radius);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35);
+            animation: flash-bg 2s infinite;
+        }
+        .global-alert-banner i { font-size: 1.2rem; }
+        @keyframes flash-bg {
+            0%, 100% { background: var(--danger); }
+            50% { background: #991B1B; }
+        }
+
+        /* ============================================================
+           DASHBOARD WRAPPER
+           ============================================================ */
+        .dashboard-wrapper {
+            padding: 0 32px 32px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ============================================================
+           STORAGE CARD
+           ============================================================ */
+        .storage-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+            width: 100%;
+        }
+        .storage-card:hover { box-shadow: var(--shadow-md); }
+
+        .storage-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .storage-header .icon-wrap {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+        .storage-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        .storage-header .subtitle {
+            font-size: 0.72rem;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        .storage-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+        .storage-row .label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--gray-600);
+        }
+        .storage-row .value {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0 12px 0;
+        }
+        .progress-track .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.8s ease, background 0.5s ease;
+            width: 0%;
+            background: var(--success);
+        }
+
+        /* --- FORECAST --- */
+        .forecast-box {
+            margin-top: 12px;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        .forecast-box .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .forecast-box .left .tag {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            text-transform: none;
+            letter-spacing: 0.5px;
+        }
+        .forecast-box .left .time {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--gray-800);
+        }
+        .forecast-box .left .time.warning { color: var(--danger); }
+        .forecast-box .left .badge {
+            font-size: 0.58rem;
+            background: var(--gray-200);
+            color: var(--gray-600);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .forecast-box .status {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .forecast-box .status.healthy {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+        .forecast-box .status.warning {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .forecast-note {
+            font-size: 0.58rem;
+            color: var(--gray-400);
+            font-style: italic;
+            margin-top: 6px;
+            padding-left: 4px;
+        }
+        .forecast-warning-box {
+            font-size: 0.68rem;
+            color: var(--danger);
+            font-weight: 600;
+            margin-top: 6px;
+            padding: 6px 14px;
+            background: var(--danger-bg);
+            border-radius: 6px;
+            border: 1px solid #FECACA;
+        }
+
+        /* ============================================================
+           KPI GRID
+           ============================================================ */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            width: 100%;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 16px 14px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            text-align: center;
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        .kpi-card .icon { font-size: 1.2rem; display: block; margin-bottom: 2px; }
+        .kpi-card .label {
+            font-size: 0.58rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .kpi-card .number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--gray-800);
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+        .kpi-card .sub {
+            font-size: 0.58rem;
+            color: var(--gray-400);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           TABLE SECTION
+           ============================================================ */
+        .table-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .table-header .title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        .table-header .title i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+        .table-header .search-box {
+            padding: 7px 16px 7px 38px;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px center;
+            background-size: 16px;
+            transition: var(--transition);
+            width: 220px;
+            color: var(--gray-700);
+        }
+        .table-header .search-box:focus {
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(229, 139, 0, 0.1);
+        }
+        .table-header .count {
+            font-size: 0.68rem;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76rem;
+        }
+        .admin-table thead th {
+            background: var(--gray-50);
+            color: var(--gray-500);
+            font-weight: 700;
+            padding: 10px 12px;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.56rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+        .admin-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--gray-100);
+            vertical-align: middle;
+            color: var(--gray-700);
+            font-weight: 500;
+            text-align: center;
+        }
+        .admin-table tbody td:first-child { text-align: left; }
+        .admin-table tbody td:nth-child(2) { text-align: left; }
+        .admin-table tbody tr:hover { background: var(--gray-50); }
+
+        .admin-table .device-id {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.7rem;
+        }
+        .admin-table .owner-name {
+            font-weight: 600;
+            color: var(--gray-800);
+            display: block;
+        }
+        .admin-table .owner-location {
+            font-size: 0.6rem;
+            color: var(--gray-400);
+            display: block;
+        }
+
+        .status-badge {
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.56rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: inline-block;
+        }
+        .status-badge.safe {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+        .status-badge.danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            animation: pulse-badge 1.5s infinite;
+        }
+        .status-badge.offline {
+            background: var(--gray-200);
+            color: var(--gray-500);
+        }
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .admin-table .log-count {
+            font-size: 0.6rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .admin-table .last-seen {
+            font-size: 0.65rem;
+            color: var(--gray-400);
+        }
+
+        /* ============================================================
+           ACTION GROUP - MOVED FROM INLINE
+           ============================================================ */
+        .action-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            min-width: 260px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .time-filter {
+            height: 38px;
+            padding: 0 30px 0 12px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-300);
+            font-size: 0.72rem;
+            outline: none;
+            font-family: 'Montserrat';
+            background-color: white;
+            color: var(--gray-800);
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 160px;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%2364748B' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            transition: all 0.3s ease;
+            max-width: 200px;
+        }
+        .time-filter:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(229, 139, 0, 0.08);
+        }
+        .time-filter:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(229, 139, 0, 0.1);
+        }
+        .time-filter optgroup {
+            font-weight: 700;
+            color: var(--gray-500);
+            font-size: 0.65rem;
+            letter-spacing: 0.3px;
+        }
+        .time-filter option {
+            padding: 4px 8px;
+            font-weight: 500;
+            border-radius: 4px;
+        }
+        .time-filter option[value="all"] {
+            color: var(--danger);
+            font-weight: 800;
+        }
+
+        .btn-delete-danger {
+            height: 38px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: 'Montserrat';
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn-delete-danger:hover {
+            background: #991B1B;
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.2);
+        }
+        .btn-delete-danger:active { transform: scale(0.96); }
+        .btn-delete-danger:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hidden Flatpickr input */
+        .flatpickr-input-hidden {
+            display: none !important;
+        }
+
+        /* ============================================================
+           STORAGE CALCULATOR
+           ============================================================ */
+        .storage-calculator {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+        .storage-calculator .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .storage-calculator .label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--gray-700);
+        }
+        .storage-calculator .label i { color: var(--primary); }
+        .storage-calculator .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .storage-calculator .input-group span {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+        }
+        .storage-calculator input {
+            width: 100px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--gray-300);
+            font-size: 0.75rem;
+            font-family: 'Montserrat';
+        }
+        .storage-calculator .btn-estimate {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .storage-calculator .btn-estimate:hover { background: var(--primary-dark); }
+        .storage-calculator .result {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        /* ============================================================
+           DELETE MODAL
+           ============================================================ */
+        .alarm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .alarm-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .alarm-card {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+        .alarm-overlay.active .alarm-card { transform: scale(1); }
+        .alarm-header {
+            background: var(--danger);
+            color: white;
+            padding: 20px;
+        }
+        .alarm-header .pulse-icon {
+            font-size: 2.5rem;
+            animation: pulseWarning 1.5s infinite;
+        }
+        .alarm-header h2 {
+            font-size: 1.4rem;
+            margin-top: 5px;
+        }
+        @keyframes pulseWarning {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .alarm-body { padding: 25px; }
+        .alarm-body p {
+            font-size: 0.95rem;
+            color: var(--gray-700);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .modal-actions .btn-cancel {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-300);
+            background: white;
+            color: var(--gray-600);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .modal-actions .btn-cancel:hover { background: var(--gray-50); }
+        .modal-actions .btn-confirm {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: var(--danger);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        .modal-actions .btn-confirm:hover { background: #991B1B; }
+
+        /* ============================================================
+           DARK MODE TOGGLE
+           ============================================================ */
+        .toggle-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+        }
+        .toggle-container i { color: var(--gray-500); font-size: 0.85rem; }
+        .toggle-container span { font-size: 0.65rem; font-weight: 600; color: var(--gray-500); }
+
+        .toggle-switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gray-300);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            left: 2px;
+            bottom: 2px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+        /* ============================================================
+           FLATPICKR - MINIMAL & CLEAN
+           ============================================================ */
+        .flatpickr-calendar {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+            border-radius: var(--radius-lg) !important;
+            border: 1px solid var(--gray-200) !important;
+            font-family: 'Montserrat', sans-serif !important;
+            padding: 12px !important;
+            width: 320px !important;
+            background: white !important;
+            position: fixed !important;
+            z-index: 99999 !important;
+        }
+        .flatpickr-calendar.open { max-height: 400px !important; overflow: visible !important; }
+
+        .flatpickr-month, .flatpickr-weekdays {
+            background: transparent !important;
+            color: var(--gray-800) !important;
+        }
+        span.flatpickr-weekday {
+            color: var(--gray-500) !important;
+            font-weight: 700 !important;
+            font-size: 0.7rem !important;
+            text-transform: uppercase !important;
+        }
+        .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .flatpickr-current-month input.cur-year {
+            font-weight: 800 !important;
+            color: var(--gray-800) !important;
+        }
+
+        .flatpickr-day {
+            border-radius: 8px !important;
+            height: 36px !important;
+            line-height: 36px !important;
+            margin: 2px !important;
+            font-size: 0.8rem !important;
+            font-weight: 500 !important;
+            transition: var(--transition) !important;
+            color: var(--gray-700) !important;
+            border: 2px solid transparent !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: white !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 8px rgba(229, 139, 0, 0.3) !important;
+        }
+        .flatpickr-day.inRange {
+            background: rgba(229, 139, 0, 0.12) !important;
+            border-color: transparent !important;
+            box-shadow: -3px 0 0 rgba(229, 139, 0, 0.12), 3px 0 0 rgba(229, 139, 0, 0.12) !important;
+            color: var(--gray-800) !important;
+            font-weight: 600 !important;
+        }
+        .flatpickr-day:not(.disabled):not(.selected):hover {
+            background: var(--primary-light) !important;
+            border-color: var(--primary) !important;
+            color: var(--primary-dark) !important;
+            border-radius: 8px !important;
+            font-weight: 700 !important;
+            transform: scale(1.02) !important;
+        }
+        .flatpickr-day.today {
+            border-color: var(--primary) !important;
+            border-radius: 8px !important;
+            position: relative !important;
+        }
+        .flatpickr-day.today::after {
+            content: '' !important;
+            position: absolute !important;
+            bottom: 4px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: 4px !important;
+            height: 4px !important;
+            background: var(--primary) !important;
+            border-radius: 50% !important;
+        }
+        .flatpickr-day.disabled {
+            color: var(--gray-300) !important;
+            background: transparent !important;
+            cursor: not-allowed !important;
+            opacity: 0.5 !important;
+        }
+        .flatpickr-day.disabled:hover {
+            background: transparent !important;
+            transform: none !important;
+        }
+        .flatpickr-day.startRange { border-radius: 8px 0 0 8px !important; }
+        .flatpickr-day.endRange { border-radius: 0 8px 8px 0 !important; }
+        .flatpickr-day.startRange.endRange { border-radius: 8px !important; }
+
+        .flatpickr-prev-month,
+        .flatpickr-next-month {
+            padding: 8px !important;
+            border-radius: 6px !important;
+            transition: var(--transition) !important;
+            color: var(--gray-500) !important;
+        }
+        .flatpickr-prev-month:hover,
+        .flatpickr-next-month:hover {
+            background: var(--gray-100) !important;
+            color: var(--gray-700) !important;
+        }
+
+        .flatpickr-calendar .flatpickr-innerContainer + div {
+            display: flex !important;
+            gap: 10px !important;
+            padding: 10px 0 0 0 !important;
+            border-top: 1px solid var(--gray-200) !important;
+            margin-top: 8px !important;
+        }
+        .flatpickr-calendar .flatpickr-innerContainer + div button {
+            flex: 1 !important;
+            padding: 8px !important;
+            border-radius: var(--radius) !important;
+            font-family: 'Montserrat', sans-serif !important;
+            font-weight: 600 !important;
+            font-size: 0.7rem !important;
+            cursor: pointer !important;
+            transition: var(--transition) !important;
+        }
+        .flatpickr-calendar .flatpickr-innerContainer + div button:first-child {
+            background: transparent !important;
+            border: 1px solid var(--gray-300) !important;
+            color: var(--gray-600) !important;
+        }
+        .flatpickr-calendar .flatpickr-innerContainer + div button:first-child:hover {
+            background: var(--gray-100) !important;
+        }
+        .flatpickr-calendar .flatpickr-innerContainer + div button:last-child {
+            background: var(--primary) !important;
+            border: none !important;
+            color: white !important;
+        }
+        .flatpickr-calendar .flatpickr-innerContainer + div button:last-child:hover {
+            background: var(--primary-dark) !important;
+        }
+
+        /* ============================================================
+           DARK MODE
+           ============================================================ */
+        body.dark-mode {
+            background: #0F172A !important;
+        }
+        body.dark-mode .main {
+            background: #0F172A !important;
+        }
+        body.dark-mode .storage-card,
+        body.dark-mode .kpi-card,
+        body.dark-mode .table-section,
+        body.dark-mode .storage-calculator,
+        body.dark-mode .toggle-container,
+        body.dark-mode .topbar-right .user {
+            background: #1E293B !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .storage-card h3,
+        body.dark-mode .storage-header h3,
+        body.dark-mode .storage-row .value,
+        body.dark-mode .storage-row .label,
+        body.dark-mode .storage-header .subtitle,
+        body.dark-mode .kpi-card .number,
+        body.dark-mode .table-section .title,
+        body.dark-mode .topbar-left h2,
+        body.dark-mode .admin-table .owner-name,
+        body.dark-mode .table-header .search-box {
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .storage-header .subtitle,
+        body.dark-mode .kpi-card .label,
+        body.dark-mode .kpi-card .sub,
+        body.dark-mode .table-header .count,
+        body.dark-mode .storage-calculator .label,
+        body.dark-mode .storage-calculator .result,
+        body.dark-mode .toggle-container i,
+        body.dark-mode .toggle-container span {
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .forecast-box {
+            background: #1E293B !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .forecast-box .left .tag,
+        body.dark-mode .forecast-note {
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .forecast-box .left .time {
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .forecast-box .left .badge {
+            background: #334155 !important;
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .forecast-box .status.healthy {
+            background: #065F46 !important;
+            color: #86EFAC !important;
+        }
+        body.dark-mode .progress-track { background: #334155 !important; }
+        body.dark-mode .table-header .search-box {
+            background-color: #334155 !important;
+            border-color: #475569 !important;
+        }
+        body.dark-mode .table-header .search-box::placeholder { color: #94A3B8 !important; }
+        body.dark-mode .admin-table thead th {
+            background: #1E293B !important;
+            color: #94A3B8 !important;
+            border-bottom-color: #334155 !important;
+        }
+        body.dark-mode .admin-table tbody td {
+            color: #E2E8F0 !important;
+            border-bottom-color: #334155 !important;
+        }
+        body.dark-mode .admin-table tbody tr:hover { background: #1E293B !important; }
+        body.dark-mode .admin-table .owner-location,
+        body.dark-mode .admin-table .last-seen {
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .admin-table .log-count { color: var(--primary) !important; }
+        body.dark-mode .status-badge.offline {
+            background: #334155 !important;
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .status-badge.safe {
+            background: #065F46 !important;
+            color: #86EFAC !important;
+        }
+        body.dark-mode .status-badge.danger {
+            background: #7F1D1D !important;
+            color: #FCA5A5 !important;
+        }
+
+        body.dark-mode .time-filter {
+            background: #334155 !important;
+            border-color: #475569 !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .time-filter option {
+            background: #1E293B !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .time-filter optgroup { color: #94A3B8 !important; }
+        body.dark-mode .time-filter:hover { border-color: var(--primary) !important; }
+
+        body.dark-mode .btn-delete-danger { background: #DC2626 !important; }
+        body.dark-mode .btn-delete-danger:hover { background: #991B1B !important; }
+
+        body.dark-mode .storage-calculator input {
+            background: #334155 !important;
+            border-color: #475569 !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .storage-calculator input::placeholder { color: #64748B !important; }
+
+        body.dark-mode .forecast-warning-box {
+            background: #7F1D1D !important;
+            border-color: #991B1B !important;
+            color: #FCA5A5 !important;
+        }
+
+        body.dark-mode .flatpickr-calendar {
+            background: #1E293B !important;
+            border-color: #334155 !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5) !important;
+        }
+        body.dark-mode .flatpickr-month,
+        body.dark-mode .flatpickr-weekdays {
+            color: #F1F5F9 !important;
+            fill: #F1F5F9 !important;
+        }
+        body.dark-mode span.flatpickr-weekday { color: #94A3B8 !important; }
+        body.dark-mode .flatpickr-current-month .flatpickr-monthDropdown-months,
+        body.dark-mode .flatpickr-current-month input.cur-year {
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .flatpickr-current-month .flatpickr-monthDropdown-months:hover,
+        body.dark-mode .flatpickr-current-month input.cur-year:hover {
+            background: #334155 !important;
+        }
+        body.dark-mode .flatpickr-prev-month,
+        body.dark-mode .flatpickr-next-month {
+            color: #94A3B8 !important;
+            fill: #94A3B8 !important;
+        }
+        body.dark-mode .flatpickr-prev-month:hover,
+        body.dark-mode .flatpickr-next-month:hover {
+            color: #F1F5F9 !important;
+            fill: #F1F5F9 !important;
+            background: #334155 !important;
+        }
+        body.dark-mode .flatpickr-day { color: #E2E8F0 !important; }
+        body.dark-mode .flatpickr-day:not(.disabled):not(.selected):hover {
+            background: #334155 !important;
+            border-color: #334155 !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .flatpickr-day.inRange {
+            background: rgba(229, 139, 0, 0.25) !important;
+            box-shadow: -3px 0 0 rgba(229, 139, 0, 0.25), 3px 0 0 rgba(229, 139, 0, 0.25) !important;
+            color: #F1F5F9 !important;
+        }
+        body.dark-mode .flatpickr-day.disabled { color: #475569 !important; }
+        body.dark-mode .flatpickr-day.today { border-color: var(--primary) !important; }
+        body.dark-mode .flatpickr-calendar .flatpickr-innerContainer + div {
+            border-top-color: #334155 !important;
+        }
+        body.dark-mode .flatpickr-calendar .flatpickr-innerContainer + div button:first-child {
+            background: transparent !important;
+            border-color: #475569 !important;
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .flatpickr-calendar .flatpickr-innerContainer + div button:first-child:hover {
+            background: #334155 !important;
+        }
+
+        /* DARK MODE SIDEBAR */
+        body.dark-mode .navigation {
+            background: #1E293B !important;
+            border-left-color: #1E293B !important;
+        }
+        body.dark-mode .navigation ul li:hover,
+        body.dark-mode .navigation ul li.hovered {
+            background-color: #0F172A !important;
+        }
+        body.dark-mode .navigation ul li:hover a,
+        body.dark-mode .navigation ul li.hovered a {
+            color: #E58B00 !important;
+        }
+        body.dark-mode .navigation ul li a {
+            color: #94A3B8 !important;
+        }
+        body.dark-mode .navigation ul li:hover a::before,
+        body.dark-mode .navigation ul li.hovered a::before {
+            box-shadow: 35px 35px 0 10px #0F172A !important;
+        }
+        body.dark-mode .navigation ul li:hover a::after,
+        body.dark-mode .navigation ul li.hovered a::after {
+            box-shadow: 35px -35px 0 10px #0F172A !important;
+        }
+        body.dark-mode .sidebar-logo {
+            filter: brightness(0) invert(1) !important;
+        }
+
+        /* ============================================================
+        FLATPICKR CALENDAR 
+        ============================================================ */
+        .flatpickr-calendar {
+            z-index: 99999 !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+            border-radius: 12px !important;
+            font-family: 'Montserrat', sans-serif !important;
+        }
+
+        .flatpickr-calendar.open {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .flatpickr-calendar.open {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+       
+        .flatpickr-calendar .flatpickr-innerContainer,
+        .flatpickr-calendar .flatpickr-rContainer {
+            overflow: visible !important;
+        }
+
+      
+        .flatpickr-calendar.arrowTop {
+            top: 100% !important;
+            margin-top: 8px !important;
+        }
+
+        .flatpickr-calendar.arrowBottom {
+            bottom: 100% !important;
+            margin-bottom: 8px !important;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 992px) {
+            .dashboard-wrapper { padding: 0 20px 20px 20px; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .topbar { padding: 10px 20px; }
+            .topbar-left h2 { font-size: 1rem; }
+            
+           
+            .navigation ul li:hover a::before,
+            .navigation ul li.hovered a::before,
+            .navigation ul li:hover a::after,
+            .navigation ul li.hovered a::after {
+                display: none !important;
+            }
+            .navigation ul li:not(:nth-child(1)) {
+                width: calc(100% - 30px) !important;
+                margin: 5px 15px !important;
+                border-radius: 12px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navigation { 
+                left: -300px; 
+                width: 300px; 
+                box-shadow: none;
+            }
+            .navigation.active { 
+                left: 0; 
+                width: 300px; 
+                box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+            }
+            .main { width: 100%; left: 0; }
+            .main.active { width: 100%; left: 0; }
+            .topbar-left .toggle-btn { position: relative; z-index: 1001; }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card { padding: 12px 10px; min-height: 70px; }
+            .kpi-card .number { font-size: 1.3rem; }
+            .storage-card { padding: 16px 18px; }
+            .forecast-box { flex-direction: column; align-items: flex-start; }
+            .table-header { flex-direction: column; align-items: stretch; }
+            .table-header .search-box { width: 100%; }
+            .dashboard-wrapper { padding: 0 12px 12px 12px; }
+            .table-section { padding: 12px 14px; }
+            .global-alert-banner {
+                margin: 0 12px 12px 12px;
+                font-size: 0.7rem;
+                padding: 8px 12px;
+                flex-wrap: wrap;
+                text-align: center;
+            }
+            .topbar { padding: 8px 16px; }
+            .topbar-left h2 { font-size: 0.85rem; }
+            .action-group { min-width: auto; flex-direction: column; align-items: stretch; }
+            .time-filter { max-width: 100% !important; }
+            .btn-delete-danger { justify-content: center; }
+        }
+
+        @media (max-width: 420px) {
+            .kpi-grid { gap: 8px; }
+            .kpi-card .number { font-size: 1.1rem; }
+            .kpi-card .label { font-size: 0.5rem; }
+            .admin-table { font-size: 0.65rem; }
+            .admin-table thead th,
+            .admin-table tbody td { padding: 6px 8px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .storage-card, 
+        .kpi-card, 
+        .forecast-box, 
+        .table-section, 
+        .storage-calculator {
+            transition: box-shadow 0.3s ease, transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease !important;
+        }
+
+        .admin-logo-icon { 
+            color: white; 
+        }
+        body.dark-mode .admin-logo-icon { 
+            color: #E58B00 !important; 
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navigation active" id="sidebar-navigation">
+            <ul>
+                <li>
+                    <a href="#">
+                        <span class="icon">
+                            <img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo">
+                        </span>
+                        <span class="title" style="font-weight:800;">FlameSense Admin</span>
+                    </a>
+                </li>
+                <li class="active" id="nav-devices">
+                    <a href="#" id="btn-nav-devices">
+                        <span class="icon"><i class="fa-solid fa-network-wired"></i></span>
+                        <span class="title">Device Management</span>
+                    </a>
+                </li>
+                <li id="nav-users">
+                    <a href="#" id="btn-nav-users">
+                        <span class="icon"><i class="fa-solid fa-users"></i></span>
+                        <span class="title">User Accounts</span>
+                    </a>
+                </li>
+                <li>
+                    <a id="btn-admin-logout" href="#" style="cursor:pointer;">
+                        <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span class="title">Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main active" id="main-content">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="toggle-btn" id="menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 id="topbar-title"><i class="fa-solid fa-gauge-high"></i> Command Center</h2>
+            </div>
+            <div class="topbar-right">
+                <div class="user"><i class="fa-solid fa-user-tie"></i></div>
+            </div>
+        </div>
+
+        <!-- GLOBAL ALERT BANNER -->
+        <div id="global-alert-banner" class="global-alert-banner" style="display: none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="global-alert-text">CRITICAL ALERT: Unit is reporting a fire emergency!</span>
+        </div>
+
+        <!-- DEVICE MANAGEMENT VIEW -->
+        <div id="view-devices">
+        <!-- DASHBOARD WRAPPER -->
+        <div class="dashboard-wrapper">
+            <!-- STORAGE CARD -->
+            <div class="storage-card">
+                <div class="storage-header">
+                    <div class="icon-wrap"><i class="fa-solid fa-cloud"></i></div>
+                    <div>
+                        <h3>System Storage &amp; Quota</h3>
+                        <span class="subtitle">Monitors database space to ensure smooth operation</span>
+                    </div>
+                </div>
+
+                <div class="storage-row">
+                    <span class="label"><i class="fa-regular fa-hard-drive"></i> Used Space</span>
+                    <span class="value"><span id="bandwidth-text">Loading...</span></span>
+                </div>
+
+                <div class="storage-row">
+                    <span class="label">Usage</span>
+                    <span class="value" id="bandwidth-percent">0%</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="bandwidth-fill"></div>
+                </div>
+
+                <div class="storage-row" style="margin-bottom:0;">
+                    <span class="label"><i class="fa-regular fa-circle-check" style="color:var(--success-text);"></i> Available Space</span>
+                    <span class="value" id="remaining-logs-text"><strong>--</strong> logs</span>
+                </div>
+
+                <!-- FORECAST -->
+                <div id="forecast-container"></div>
+            </div>
+
+            <!-- KPI GRID -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="icon">🖥️</span>
+                    <div class="label">Total Devices</div>
+                    <div class="number" id="kpi-total">0</div>
+                    <div class="sub">Deployed nodes</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="icon">✅</span>
+                    <div class="label">Online / Safe</div>
+                    <div class="number" id="kpi-online">0</div>
+                    <div class="sub">Healthy &amp; responsive</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="icon">🔥</span>
+                    <div class="label">Critical Alerts</div>
+                    <div class="number" id="kpi-critical">0</div>
+                    <div class="sub">Active fire emergencies</div>
+                </div>
+                <div class="kpi-card">
+                    <span class="icon">📡</span>
+                    <div class="label">Offline Nodes</div>
+                    <div class="number" id="kpi-offline">0</div>
+                    <div class="sub">Disconnected units</div>
+                </div>
+            </div>
+
+            <!-- STORAGE CALCULATOR -->
+            <div class="storage-calculator" style="background:white; border-radius:var(--radius-lg); padding:16px 24px; box-shadow:var(--shadow-sm); border:1px solid var(--gray-200);">
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                    <span style="font-weight:600; font-size:0.85rem; color:var(--gray-700);">
+                        <i class="fa-solid fa-calculator" style="color:var(--primary);"></i> Storage Estimator
+                    </span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:0.7rem; color:var(--gray-500);">Logs to delete:</span>
+                        <input type="number" id="estimate-logs-input" placeholder="e.g. 5000" style="width:100px; padding:4px 8px; border-radius:6px; border:1px solid var(--gray-300); font-size:0.75rem; font-family:'Montserrat';">
+                        <button id="estimate-logs-btn" style="background:var(--primary); color:white; border:none; padding:4px 14px; border-radius:6px; font-size:0.7rem; font-weight:600; cursor:pointer;">Estimate</button>
+                    </div>
+                    <span id="estimate-result" style="font-size:0.75rem; color:var(--gray-600);">Enter logs to see storage impact</span>
+                </div>
+            </div>
+
+            <!-- TABLE SECTION -->
+            <div class="table-section" style="margin: 0; width: 100%; max-width: 100%;">
+                <div class="table-header">
+                    <span class="title">Deployed Units</span>
+                    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                        <span class="count" id="table-device-count">0 units</span>
+                        <input type="text" id="search-device" class="search-box" placeholder="Search Unit ID or Location...">
+                        
+                        <!-- BAGONG ADD UNIT BUTTON -->
+                        <button id="btn-add-unit" style="background: var(--primary); color: white; border: none; padding: 7px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.75rem; font-family: 'Montserrat', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); box-shadow: var(--shadow-sm);">
+                            <i class="fa-solid fa-plus"></i> Add Unit
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Unit ID</th>
+                                <th>Location / Owner</th>
+                                <th>Status</th>
+                                <th>Temp (°C)</th>
+                                <th>Smoke (PPM)</th>
+                                <th>Battery</th>
+                                <th>Last Update</th>
+                                <th>Log Retention</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody">
+                            <tr>
+                                <td colspan="8" style="padding: 40px; text-align: center; color: var(--gray-400);">
+                                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.2rem;"></i>
+                                    <span style="display: block; margin-top: 8px;">Fetching fleet telemetry...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        </div>
+        <!-- END DEVICE MANAGEMENT VIEW -->
+
+        <!-- USER MANAGEMENT VIEW -->
+        <div id="view-users" style="display:none;">
+            <div class="dashboard-wrapper" style="display:block;">
+                <div class="table-section" style="margin: 0; width: 100%; max-width: 100%;">
+                    <div class="table-header">
+                        <span class="title">Registered Accounts</span>
+                        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                            <span class="count" id="table-user-count">0 users</span>
+                            <input type="text" id="search-user" class="search-box" placeholder="Search name, email, or device...">
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Assigned Device</th>
+                                    <th>Role</th>
+                                    <th>Date Registered</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <tr>
+                                    <td colspan="8" style="padding: 40px; text-align: center; color: var(--gray-400);">
+                                        <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.2rem;"></i>
+                                        <span style="display: block; margin-top: 8px;">Fetching registered accounts...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END USER MANAGEMENT VIEW -->
+    </div>
+
+    <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+    <div id="delete-modal-overlay" class="alarm-overlay">
+        <div class="alarm-card" style="max-width: 400px; text-align: center;">
+            <div class="alarm-header" style="background: var(--danger); padding: 20px;">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon" style="font-size: 2.5rem;"></i>
+                <h2 style="font-size: 1.4rem; margin-top: 5px;">Confirm Deletion</h2>
+            </div>
+            <div class="alarm-body" style="padding: 25px;">
+                <p id="delete-modal-msg" style="font-size: 0.95rem; color: var(--gray-700); font-weight: 600; margin-bottom: 20px; line-height: 1.5;"></p>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button id="cancel-delete-btn" style="padding: 10px 20px; border-radius: 8px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); font-weight: 700; cursor: pointer; transition: 0.3s;">Cancel</button>
+                    <button id="confirm-delete-btn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--danger); color: white; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.3s;"><i class="fa-solid fa-trash-can"></i> Delete Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CRUD MODAL: ADD / EDIT DEVICE (Hardware Provisioning)     -->
+    <!-- ========================================================= -->
+    <div id="crud-modal-overlay" class="alarm-overlay">
+        <div class="alarm-card" style="max-width: 560px; text-align: left; padding-bottom: 10px;">
+            <div class="alarm-header" style="background: var(--primary); padding: 20px; text-align: center;">
+                <i class="fa-solid fa-microchip" style="font-size: 2.2rem; color: white;"></i>
+                <h2 id="crud-modal-title" style="font-size: 1.3rem; margin-top: 10px; color: white; font-weight: 800;">Add New Unit</h2>
+                <p id="crud-modal-subtitle" style="font-size: 0.75rem; color: var(--primary-light); margin-top: 5px; font-weight: 500;">Register a new FlameSense device</p>
+            </div>
+            
+            <div class="alarm-body" style="padding: 20px 25px; max-height: 65vh; overflow-y: auto;">
+                <form id="crud-device-form">
+
+                    <div id="crud-modal-error" style="display:none; background:#FEE2E2; color:var(--danger); padding:10px 14px; border-radius:8px; font-size:0.78rem; font-weight:600; margin-bottom:16px;"></div>
+
+                    <!-- Device ID (Primary Key) -->
+                    <div style="margin-bottom: 15px;">
+                        <label for="crud-device-id" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Unit ID <span style="color:var(--danger)">*</span></label>
+                        <input type="text" id="crud-device-id" placeholder="e.g., flamesense_unit_001" required
+                            pattern="^flamesense_unit_\d{3}$"
+                            title="Format must be: flamesense_unit_000 (lowercase, 3 digits)"
+                            style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        <p style="font-size: 0.68rem; color: var(--gray-500); margin-top: 5px;">Format: <code>flamesense_unit_000</code> (e.g., flamesense_unit_001, flamesense_unit_015)</p>
+                    </div>
+
+                    <!-- Owner Name & Phone -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="crud-owner-name" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Owner Full Name</label>
+                            <input type="text" id="crud-owner-name" placeholder="e.g., Juan Dela Cruz" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="crud-owner-phone" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Owner Phone</label>
+                            <input type="tel" id="crud-owner-phone" placeholder="+639xxxxxxxxx" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- House & Street -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="crud-house" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">House/Lot No.</label>
+                            <input type="text" id="crud-house" placeholder="e.g., 123" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="crud-street" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Street/Subd.</label>
+                            <input type="text" id="crud-street" placeholder="e.g., Sampaguita St." style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- Address: Barangay & City -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="crud-brgy" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Barangay</label>
+                            <input type="text" id="crud-brgy" placeholder="e.g., Malaban" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="crud-city" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">City</label>
+                            <input type="text" id="crud-city" placeholder="e.g., Santa Rosa" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- Province -->
+                    <div style="margin-bottom: 20px;">
+                        <label for="crud-prov" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Province</label>
+                        <input type="text" id="crud-prov" placeholder="e.g., Laguna" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                    </div>
+
+                    <div style="height:1px; background:var(--gray-200); margin: 5px 0 18px;"></div>
+                    <h4 style="font-size: 0.78rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; font-weight: 700;">Emergency Contacts</h4>
+
+                    <!-- BFP Station -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <label for="crud-bfp-name" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">BFP Station Name</label>
+                            <input type="text" id="crud-bfp-name" placeholder="e.g., Sta. Rosa Fire Station" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="crud-bfp-num" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">BFP Hotline</label>
+                            <input type="tel" id="crud-bfp-num" placeholder="+639xxxxxxxxx" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- Contact 1 -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 25px;">
+                        <div style="flex: 1;">
+                            <label for="crud-c1-name" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Contact 1 Name</label>
+                            <input type="text" id="crud-c1-name" placeholder="e.g., Maria Dela Cruz" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="crud-c1-num" style="font-size: 0.75rem; font-weight: 700; color: var(--gray-700); display: block; margin-bottom: 6px;">Contact 1 Number</label>
+                            <input type="tel" id="crud-c1-num" placeholder="+639xxxxxxxxx" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--gray-300); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; outline: none;">
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+                        <button type="button" id="cancel-crud-btn" class="btn-cancel" style="padding: 10px 18px; border-radius: 8px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); font-weight: 700; cursor: pointer; transition: 0.3s; font-family: 'Montserrat', sans-serif; font-size: 0.8rem;">Cancel</button>
+                        
+                        <button type="submit" id="save-crud-btn" style="padding: 10px 18px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.3s; font-family: 'Montserrat', sans-serif; font-size: 0.8rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Unit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <div class="toggle-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; align-items: center; gap: 8px; background: white; padding: 8px 14px; border-radius: 30px; box-shadow: var(--shadow-md); border: 1px solid var(--gray-200);">
+        <i class="fa-regular fa-moon" id="dark-mode-icon" style="color: var(--gray-500); font-size: 0.85rem;"></i>
+        <label class="toggle-switch">
+            <input type="checkbox" id="dark-mode-toggle">
+            <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size: 0.65rem; font-weight: 600; color: var(--gray-500);">Dark</span>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

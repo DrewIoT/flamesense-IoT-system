@@ -1,0 +1,49 @@
+{
+  "alerts": {
+    "flame": {
+      "init": {
+        "message": "System Ready",
+        "time": "12:00 PM"
+      }
+    }
+  },
+  "device_health": {
+    "gsm_status": "Standby",
+    "last_ping": "Waiting...",
+    "system_state": "OFFLINE",
+    "uptime": "0 hrs",
+    "wifi_signal": "0%"
+  },
+  "sensors": {
+    "flame": false,
+    "humidity": 60,
+    "smoke": 100,
+    "temperature": 32
+  },
+  "sensor_logs": {
+    "0": {
+      "date": "2026-4-5",
+      "flame": false,
+      "humidity": 58,
+      "smoke": 110,
+      "temperature": 30,
+      "timestamp": "8:45 AM"
+    },
+    "1": {
+      "date": "2026-4-8",
+      "flame": false,
+      "humidity": 62,
+      "smoke": 140,
+      "temperature": 33,
+      "timestamp": "1:15 PM"
+    },
+    "2": {
+      "date": "2026-4-10",
+      "flame": false,
+      "humidity": 65,
+      "smoke": 150,
+      "temperature": 35,
+      "timestamp": "3:30 PM"
+    }
+  }
+}

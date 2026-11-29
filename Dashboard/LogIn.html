@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense | Secure Log In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: #F3F4F6; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+
+        .auth-wrapper { background: white; width: 950px; max-width: 100%; height: 580px; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.05); display: flex; overflow: hidden; transition: all 0.4s ease; border: 1px solid #F3F4F6; }
+        
+        /* Modern Gradient Left Side */
+        .auth-side-art { flex: 1; background: linear-gradient(135deg, #F59E0B, #E58B00); padding: 50px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; position: relative; transition: all 0.4s ease; overflow: hidden; }
+        .auth-side-art::after { content: ''; position: absolute; width: 400px; height: 400px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px; }
+        .auth-side-art::before { content: ''; position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.05); border-radius: 50%; bottom: -50px; left: -50px; }
+        .auth-side-art h2 { color: white; font-size: 2.2rem; font-weight: 800; line-height: 1.2; z-index: 10; }
+        .auth-side-art p { color: rgba(255,255,255,0.9); margin-top: 15px; font-size: 1rem; z-index: 10; font-weight: 500; }
+
+        /* Clean Form Area */
+        .auth-form-area { width: 450px; padding: 40px 50px; display: flex; flex-direction: column; justify-content: center; transition: all 0.4s ease; background: white; }
+        .auth-section { display: none; animation: fadeIn 0.4s ease; }
+        .auth-section.active { display: block; } 
+        .auth-form-area h1 { color: #1E293B; font-weight: 800; font-size: 1.8rem; margin-bottom: 5px; text-align: center; }
+        .auth-form-area p.subtitle { color: #64748B; font-size: 0.9rem; margin-bottom: 30px; text-align: center; }
+        .step-indicator { color: #E58B00; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; text-align: center; }
+
+        /* Modern Input Groups */
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-group i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 1rem; }
+        
+        .input-group input { width: 100%; height: 50px; padding: 0 15px 0 45px; border: 1px solid #E2E8F0; border-radius: 12px; outline: none; font-size: 0.95rem; color: #1E293B; background: #F8FAFC; transition: all 0.3s; }
+        .input-group input::placeholder { color: #94A3B8; }
+        .input-group input:focus { border-color: #E58B00; background: white; box-shadow: 0 0 0 4px rgba(229, 139, 0, 0.15); }
+
+        .gsm-input:not(:placeholder-shown):invalid { border-color: #DC2626 !important; background-color: #FEF2F2 !important; color: #991B1B !important; }
+        .gsm-input:focus:not(:placeholder-shown):valid { border-color: #16A34A !important; background-color: #DCFCE7 !important; color: #166534 !important; }
+        
+        /* EXPANDED LAYOUT SETTINGS (Step 2) */
+        .auth-wrapper.expanded { width: 750px; }
+        .auth-wrapper.expanded .auth-side-art { display: none; }
+        .auth-wrapper.expanded .auth-form-area { width: 100%; padding: 40px 60px; }
+
+        .setup-card-panel { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #E2E8F0; }
+        .setup-card-panel h4 { margin-bottom: 15px; color: #475569; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .expanded .setup-card-panel.critical { border-color: #FEE2E2; background: #FFF5F5; }
+        .expanded .setup-card-panel.critical h4 { color: #DC2626; }
+
+        .btn-outline { background: transparent; border: 1px dashed #CBD5E1; color: #64748B; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: block; width: 100%; text-align: center; margin: 10px 0 20px 0; transition: 0.3s; }
+        .btn-outline:hover { background: #F8FAFC; border-color: #94A3B8; color: #1E293B; }
+
+        .contact-row-wrapper { display: flex; gap: 10px; align-items: center !important; margin-bottom: 12px; width: 100%; }
+        .contact-row-wrapper .input-group { margin-bottom: 0 !important; }
+
+        .btn-delete-contact { background: #FEE2E2; color: #DC2626; border: none; width: 50px; height: 50px; border-radius: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1rem; transition: 0.3s; flex-shrink: 0; }
+        .btn-delete-contact:hover { background: #DC2626; color: white; }
+
+        /* Modern Button */
+        .btn-auth { width: 100%; height: 50px; background: #E58B00; color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.3s; letter-spacing: 0.5px; margin-top: 10px; }
+        .btn-auth:hover { background: #D97706; box-shadow: 0 4px 12px rgba(229, 139, 0, 0.2); }
+        .btn-auth:disabled { background: #CBD5E1; cursor: not-allowed; box-shadow: none; }
+        
+        .form-footer { margin-top: 25px; font-size: 0.85rem; color: #64748B; text-align: center; font-weight: 500; }
+        .form-footer a { color: #E58B00; text-decoration: none; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .form-footer a:hover { color: #D97706; }
+        
+        #auth-error-message { background: #FEE2E2; color: #DC2626; padding: 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 20px; display: none; text-align: center; font-weight: 600; }
+        
+        .forgot-link-wrapper { text-align: right; margin-top: -5px; margin-bottom: 15px; }
+        .forgot-link-wrapper a { font-size: 0.8rem; color: #64748B; text-decoration: none; font-weight: 600; cursor: pointer; }
+        .forgot-link-wrapper a:hover { color: #E58B00; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="auth-wrapper" id="main-auth-box">
+        <div class="auth-side-art">
+            <img src="flamesense-logo.svg" alt="FlameSense Logo" style="width: 140px; height: auto; margin-bottom: 20px; margin-left: -30px; z-index: 10; filter: brightness(0) invert(1);">
+            <h2 style="font-size: 2.6rem; letter-spacing: -1px; margin-bottom: 10px;">FlameSense</h2>
+            <p style="font-size: 1.05rem; line-height: 1.5; color: rgba(255,255,255,0.95);">Smart, real-time fire detection and environmental monitoring system for your safety.</p>
+        </div>
+
+        <div class="auth-form-area">
+            
+            <div id="auth-error-message">Error message here.</div>
+
+            <div class="auth-section active" id="section-login">
+                <h1>Welcome Back</h1>
+                <p class="subtitle">Log in to monitor your premises</p>
+
+                <form id="login-form">
+                    <div class="input-group"><i class="fa-solid fa-envelope"></i><input type="email" id="login-email" placeholder="Email Address" required></div>
+                    <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" id="login-password" placeholder="Password" required></div>
+                    
+                    <div class="forgot-link-wrapper">
+                        <a id="switch-to-forgot">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-auth" id="btn-login-submit">Log In</button>
+                </form>
+                <div class="form-footer">Don't have an account? <a id="switch-to-signup">Sign up</a></div>
+            </div>
+
+            <div class="auth-section" id="section-forgot-password">
+                <div class="step-indicator">Account Recovery</div>
+                <h1>Reset Password</h1>
+                <p class="subtitle">Enter your email address to receive a reset link.</p>
+
+                <form id="forgot-password-form">
+                    <div class="input-group"><i class="fa-solid fa-envelope"></i><input type="email" id="forgot-email" placeholder="Registered Email" required></div>
+                    <button type="submit" class="btn-auth" id="btn-forgot-submit">Send Link</button>
+                </form>
+                <div class="form-footer">Remembered your password? <a id="switch-to-login-from-forgot">Back to Log In</a></div>
+            </div>
+
+            <div class="auth-section" id="section-signup-1">
+                <div class="step-indicator">Step 1 of 2</div>
+                <h1>Create Account</h1>
+                <p class="subtitle">Set up your login credentials.</p>
+
+                <form id="signup-form-1">
+                    <div class="input-group"><i class="fa-solid fa-user"></i><input type="text" id="signup-username" placeholder="Username" required></div>
+                    <div class="input-group"><i class="fa-solid fa-envelope"></i><input type="email" id="signup-email" placeholder="Email Address" required></div>
+                    <div class="input-group"><i class="fa-solid fa-lock"></i><input type="password" id="signup-password" placeholder="Create Password" required minlength="6"></div>
+                    <div class="input-group"><i class="fa-solid fa-lock-open"></i><input type="password" id="signup-confirm-password" placeholder="Confirm Password" required minlength="6"></div>
+                    <button type="submit" class="btn-auth" id="btn-signup-next">Continue</button>
+                </form>
+                <div class="form-footer">Already have an account? <a id="switch-to-login">Log In</a></div>
+            </div>
+
+            <div class="auth-section" id="section-setup-2">
+                <div class="step-indicator">Final Step</div>
+                <h1 style="font-size: 1.6rem;">Setup Your Profile</h1>
+                <p class="subtitle" style="margin-bottom: 20px;">Provide your contact details and device ID.</p>
+
+                <form id="signup-form-2" style="max-height: 480px; overflow-y: auto; padding-right: 15px;">
+                    
+                    <div class="setup-card-panel">
+                        <h4>Device & Personal Info</h4>
+                        <div class="input-group">
+                            <i class="fa-solid fa-id-card"></i>
+                            <input type="text" id="setup-fullname" placeholder="Full Name" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" id="setup-phone" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13">
+                        </div>
+                        <div class="input-group" style="margin-top: 15px;">
+                            <i class="fa-solid fa-microchip" style="color: #E58B00;"></i>
+                            <input type="text" id="setup-device-id" placeholder="Device Serial (e.g. flamesense_unit_001)" required style="border: 1px solid #F59E0B; background: #FFFBEB;">
+                        </div>
+                    </div>
+
+                    <div class="setup-card-panel">
+                        <h4>Facility Location</h4>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="input-group" style="flex: 1;"><i class="fa-solid fa-house"></i><input type="text" id="setup-house" placeholder="House/Lot No." required></div>
+                            <div class="input-group" style="flex: 1;"><i class="fa-solid fa-road"></i><input type="text" id="setup-street" placeholder="Street/Subd." required></div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="input-group" style="flex: 1;"><i class="fa-solid fa-map-pin"></i><input type="text" id="setup-brgy" placeholder="Barangay" required></div>
+                            <div class="input-group" style="flex: 1;"><i class="fa-solid fa-city"></i><input type="text" id="setup-city" placeholder="City" required></div>
+                        </div>
+                        <div class="input-group"><i class="fa-solid fa-map"></i><input type="text" id="setup-prov" placeholder="Province" required></div>
+                    </div>
+
+                    <div class="setup-card-panel critical">
+                        <h4>Emergency Contacts</h4>
+                        <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 12px; margin-top: -10px;">Numbers to notify during critical alerts.</p>
+                        
+                        <div id="setup-contacts-container">
+                            <div class="contact-row-wrapper">
+                                <div class="input-group" style="flex: 1;"><i class="fa-solid fa-fire-extinguisher"></i><input type="text" id="setup-bfp-name" placeholder="BFP Station Name" required></div>
+                                <div class="input-group" style="flex: 1;"><i class="fa-solid fa-phone-volume"></i><input type="text" id="setup-bfp-num" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13"></div>
+                            </div>
+
+                            <div class="contact-row-wrapper">
+                                <div class="input-group" style="flex: 1;"><i class="fa-solid fa-user-shield"></i><input type="text" id="setup-c1-name" placeholder="Primary Contact Name" required></div>
+                                <div class="input-group" style="flex: 1;"><i class="fa-solid fa-mobile-screen"></i><input type="tel" id="setup-c1-num" class="gsm-input" placeholder="+639xxxxxxxxx" required pattern="^\+639\d{9}$" minlength="13" maxlength="13"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-setup-add-contact" class="btn-outline">+ Add Contact Person</button>
+                    </div>
+
+                    <button type="submit" class="btn-auth" id="btn-setup-finish">Complete Setup</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="auth.js"></script>
+</body>
+</html>

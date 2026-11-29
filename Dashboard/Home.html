@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flamesense</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <link rel="stylesheet" href="final2.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="navigation">
+            <ul>
+                <li>
+                    <a href="#">
+                        <span class="icon">
+                            <img src="flamesense-logo.svg" alt="FlameSense Logo" class="sidebar-logo">
+                        </span>
+                        <span class="title">FlameSense</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="Home.html">
+                        <span class="icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="title">Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Alerts.html">
+                        <span class="icon"><i class="fa-solid fa-bell"></i></span>
+                        <span class="title">Alerts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Analytics&Summary.html">
+                        <span class="icon"><i class="fa-solid fa-chart-simple"></i></span>
+                        <span class="title">Analytics & Summary</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Device-Health.html">
+                        <span class="icon"><i class="fa-solid fa-microchip"></i></span>
+                        <span class="title">Device Health</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Settings.html">
+                        <span class="icon"><i class="fa-solid fa-gear"></i></span>
+                        <span class="title">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="toggle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            <div class="user">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+
+
+        <div id="home-offline-banner" style="display: none; justify-content: space-between; align-items: center; background: #FEF2F2; border: 1px solid #FECACA; padding: 15px 25px; border-radius: 12px; margin: 0 20px 20px 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626; font-size: 1.5rem;"></i>
+                <div>
+                    <h4 style="margin: 0; font-size: 0.95rem; font-family: 'Montserrat', sans-serif;"><strong style="color: #1E293B; font-weight: 800;">SYSTEM OFFLINE</strong> <span style="font-weight: 500; color: #DC2626;">| The device is offline.</span></h4>
+                    <p style="margin: 4px 0 0; color: #64748B; font-size: 0.85rem; font-family: 'Montserrat', sans-serif;">Live sensor readings are unavailable.</p>
+                </div>
+            </div>
+            <button onclick="window.location.reload()" style="background: transparent; color: #DC2626; border: 1px solid #DC2626; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-family: 'Montserrat', sans-serif; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-rotate-right"></i> Retry Connection
+            </button>
+        </div>
+        
+        <div class="cardBox" id="main-card-box">
+
+            <div class="card-greeting-card">
+                    <div class="card-header">
+                        <p class="hi">Hi, <span id="user-name">User</span></p>
+                        <h1 id="greeting-text" class="good">Good day!</h1>
+                        <p id="current-date-time" class="time-date">--:-- | Month 00, 202X</p>
+                        <div class="location">
+                            <span class="location-icon"><i class="fa-solid fa-location-dot"></i></span>
+                            <div>
+                                <p id="address-text" class="address" style="font-weight: 600; margin-bottom: 3px;">Searching for location...</p>
+                                <p id="gps-coords" style="font-size: 0.80rem; color: #888;">GPS: Waiting for signal...</p>
+                            </div>
+                        </div>
+                        <!-- BAGO: Last Update Indicator para sa Greeting Card -->
+                        <div id="greeting-last-update" style="display: none; align-items: center; gap: 6px; margin-top: 15px; color: #DC2626; font-size: 0.85rem; font-weight: 600;">
+                            <span style="background: #DC2626; width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+                            <span id="greeting-last-update-text">Last update: --:-- --</span>
+                        </div>
+                    </div>
+                    <div class="day-night">
+                        <span id="weather-icon" class="day-night-icon"><i class="fa-solid fa-cloud-sun"></i></span>
+                    </div>
+            </div>
+
+            <div class="card-flame" style="text-align: center;">
+                    <div class="card--flame-header">Flame Detection</div>
+                    <div class="card-flame-body" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%;">
+                        <div id="flame-icon-container" style="display: none;"></div>
+                        <p id="flame-status-text" class="flame-status" style="color: #22C55E; margin-top: 10px;">NO FLAME DETECTED</p>
+                        <p id="flame-note-text" class="flame-note">No threat detected</p>
+                    </div>
+            </div>
+
+            <div class="card-room-temperature" id="card-temp-bg">
+                    <div class="metric-label" id="temp-title">Room Temperature</div>
+                    <div class="metric-value"><span id="temp-value" class="value">--</span><span class="unit" id="temp-unit">°C</span></div>
+                    <div id="temp-subtext" style="font-size: 0.85rem; color: #ffffff; opacity: 0.9; margin-top: 5px; position: relative; z-index: 2; font-weight: 500;">Danger above 54°C</div>
+                    <i class="fa-solid fa-temperature-half watermark-icon"></i>
+            </div>
+
+            <div class="card-humidity" id="card-humid-bg">
+                        <div class="metric-label" id="humid-title">Humidity</div>
+                        <div class="metric-value"><span id="humid-value" class="value">--</span><span class="unit" id="humid-unit">%</span></div>
+                        <div id="humid-subtext" style="font-size: 0.85rem; color: #ffffff; opacity: 0.9; margin-top: 5px; position: relative; z-index: 2; font-weight: 500;">Danger below 25%</div>
+                        <i class="fa-solid fa-droplet watermark-icon"></i>
+            </div>
+
+            <div class="card-smoke" id="card-smoke-bg">
+                    <div class="metric-label" id="smoke-title">Smoke</div>
+                    <div class="metric-value"><span id="smoke-value" class="value">--</span><span class="unit" id="smoke-unit">ppm</span></div>
+                    <div id="smoke-subtext" style="font-size: 0.85rem; color: #ffffff; opacity: 0.9; margin-top: 5px; position: relative; z-index: 2; font-weight: 500;">Danger above 400 ppm</div>
+                    <i class="fa-solid fa-smog watermark-icon"></i>
+            </div>
+
+            <div class="card-power">
+                <div class="power-details">
+                    <h3 class="metric-label">Power Status</h3>
+                    <p>Active Source: <span id="source-text">--</span></p>
+                    <p>Battery Level: <span id="battery-level-text">-- %</span></p>
+                    <p>Status: <span id="status-text">--</span></p>
+                </div>
+                <div class="circular-progress">
+                    <svg viewBox="0 0 100 100">
+                        <path class="circle-bg" d="M 23 77 A 38 38 0 1 1 77 77" />
+                        <path id="battery-path" class="circle-progress" d="M 23 77 A 38 38 0 1 1 77 77" stroke-dasharray="179" stroke-dashoffset="179" />
+                    </svg>
+                    <div class="progress-text" id="battery-center-text">
+                        <div class="value-container">
+                            <span id="battery-progress-value" class="value">--</span>
+                            <span class="percent-symbol">%</span>
+                        </div>
+                        <span class="label">Battery<br>Level</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-reminders">
+                <div class="metric-label" style="color: #1E293B; margin-bottom: 12px; font-weight: 600;">Reminders</div>
+                <div id="reminder-container" style="display: flex; flex-direction: column; justify-content: flex-start; height: 100%;">
+                    <p id="reminder-dyn-text" style="margin: 0; font-size: 0.85rem; color: #64748B; line-height: 1.6; transition: opacity 0.4s ease;">
+                        Ensure the solar panel is free from dust and debris for optimal charging.
+                    </p>
+                </div>
+            </div>
+                    
+        </div>
+    </div>
+    
+    <div id="smart-alarm-modal" class="alarm-overlay hidden">
+        <div class="alarm-card">
+            <div class="alarm-header">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon"></i>
+                <h2>CRITICAL FIRE ALERT!</h2>
+            </div>
+            <div class="alarm-logic-banner">
+                VOTING LOGIC VERIFIED: 3 out of 4 Sensors Triggered
+            </div>
+            <div class="alarm-body">
+            <div class="sensor-grid">
+                <div class="sensor-item">
+                    <span class="sensor-name">Flame</span>
+                    <span class="sensor-badge green-badge" id="popup-flame">SAFE</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Smoke</span>
+                    <span class="sensor-badge green-badge" id="popup-smoke">-- ppm</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Temperature</span>
+                    <span class="sensor-badge green-badge" id="popup-temp">-- °C</span>
+                </div>
+                <div class="sensor-item">
+                    <span class="sensor-name">Humidity</span>
+                    <span class="sensor-badge green-badge" id="popup-humid">-- %</span>
+                </div>
+            </div>
+            <p class="time-stamp" id="popup-time">Time: --:--</p>
+        </div>
+        <div class="alarm-footer">
+            <i class="fa-solid fa-tower-cell"></i>
+            <span>ACTION TAKEN: Emergency SMS dispatched to contacts.</span>
+        </div>
+        <button id="close-alarm-btn" class="close-alarm">Acknowledge Alert</button>
+    </div>
+    </div>
+
+    <script type="module" src="script3.js"></script>
+
+</body>
+</html>
